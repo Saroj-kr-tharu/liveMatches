@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Matches</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --secondary: #a855f7;
+      --accent: #ec4899;
+      --bg: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.7);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg);
+      min-height: 100vh;
+      color: white;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .header h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      color: #94a3b8;
+      font-size: 1.1rem;
+    }
+
+    .matches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 30px;
+      justify-items: center;
+    }
+
+    .match-card {
+      position: relative;
+      width: 100%;
+      max-width: 350px;
+      height: 450px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .match-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 30px 60px -12px rgba(99, 102, 241, 0.3);
+    }
+
+    .match-card.unavailable {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .thumbnail {
+      width: 100%;
+      height: 55%;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .thumbnail::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      background: linear-gradient(to top, var(--card-bg), transparent);
+    }
+
+    .content {
+      padding: 20px 24px;
+      text-align: center;
+    }
+
+    .title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      background: linear-gradient(to right, #fff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.3;
+    }
+
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      text-decoration: none;
+      padding: 12px 28px;
+      border-radius: 100px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+      cursor: pointer;
+      border: none;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.5);
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+    }
+
+    .play-btn.disabled {
+      background: #475569;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .play-btn.disabled:hover {
+      transform: none;
+      box-shadow: none;
+      background: #475569;
+    }
+
+    .play-btn svg {
+      margin-right: 8px;
+      width: 18px;
+      height: 18px;
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      z-index: 1;
+    }
+
+    .status-badge.live {
+      background: #ef4444;
+      animation: pulse 2s infinite;
+    }
+
+    .status-badge.offline {
+      background: #64748b;
+    }
+
+    .status-badge.unavailable {
+      background: #374151;
+    }
+
+    .no-matches {
+      text-align: center;
+      padding: 60px 20px;
+      color: #94a3b8;
+      grid-column: 1 / -1;
+    }
+
+    .no-matches svg {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+
+    @keyframes pulse {
+      0% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.6;
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2rem;
+      }
+
+      .matches-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🏏 Live Matches</h1>
+      <p>Watch your favorite matches live</p>
+    </div>
+
+    <div class="matches-grid">
+      <% if (matches && matches.length > 0) { %>
+      <% matches.forEach(function(match) { %>
+      <div class="match-card <%= !match.isLive ? 'unavailable' : '' %>">
+        <div class="thumbnail" style="background-image: url('<%= match.image %>');">
+          <% if (!match.isLive) { %>
+          <div class="status-badge unavailable">Unavailable</div>
+          <% } else if (match.isCurrentlyLive) { %>
+          <div class="status-badge live">Live</div>
+          <% } else { %>
+          <div class="status-badge offline">Offline</div>
+          <% } %>
+        </div>
+        <div class="content">
+          <div class="title"><%= match.matchId %></div>
+          <% if (match.isLive) { %>
+          <a href="/api/v1/player/<%= match.videoId %>" class="play-btn">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            Watch Now
+          </a>
+          <% } else { %>
+          <span class="play-btn disabled">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+            </svg>
+            Not Available
+          </span>
+          <% } %>
+        </div>
+      </div>
+      <% }); %>
+      <% } else { %>
+      <div class="no-matches">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+        </svg>
+        <h3>No matches available</h3>
+        <p>Check back later for live matches</p>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</body>
+
+</html>
